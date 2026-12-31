@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Pengajuan Lembur - Infinity Teknik Indonesia</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar Merah Putih */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dc2626;
+        }
+
+        /* Print Media Styles untuk Cetak / PDF Tema Merah Putih */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-full-width {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+            table {
+                font-size: 11px !important;
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            th {
+                background-color: #fef2f2 !important;
+                color: #991b1b !important;
+                border: 1px solid #fecaca !important;
+                padding: 6px 8px !important;
+            }
+            td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 6px 8px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-[#0f172a] font-sans min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Custom Confirm Modal (Pengganti confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-red-100 max-w-sm w-full p-6 transform transition-all">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Konfirmasi Hapus</h3>
+                    <p id="confirm-message" class="text-sm text-slate-600">Apakah Anda yakin ingin menghapus data pengajuan lembur ini?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" id="confirm-cancel-btn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition shadow-sm cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar Tema Merah Putih Korporasi -->
+    <header class="bg-white border-b-4 border-[#dc2626] shadow-sm sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Brand & Judul -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#dc2626] to-[#991b1b] text-white flex items-center justify-center shadow-md shadow-red-600/20 shrink-0">
+                        <i class="fa-solid fa-infinity text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f172a]">
+                                Form Pengajuan Lembur
+                            </h1>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-50 text-[#b91c1c] border border-red-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#dc2626]"></span>
+                                Internal HR
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-[#b91c1c] mt-0.5">
+                            Infinity Teknik Indonesia
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 text-[#b91c1c] border border-red-200 text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Export CSV / Excel</span>
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs sm:text-sm font-semibold transition shadow-sm shadow-red-600/20 cursor-pointer">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak / PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 print-full-width">
+
+        <!-- Header Khusus Mode Cetak (Bernuansa Merah-Putih) -->
+        <div class="hidden print-only mb-5 pb-4 border-b-4 border-[#dc2626]">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-lg bg-[#dc2626] text-white flex items-center justify-center">
+                        <i class="fa-solid fa-infinity text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-[#0f172a] tracking-tight">REKAP PENGAJUAN LEMBUR KARYAWAN</h2>
+                        <p class="text-sm font-semibold text-[#b91c1c]">PT Infinity Teknik Indonesia &bull; Otorisasi ACC Khusus: Pak Adhitya Hendra Kusuma</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs font-medium text-slate-600" id="print-date"></p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Dokumen Resmi Administrasi</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Total Pengajuan -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-3.5 print-card">
+                <div class="w-11 h-11 rounded-xl bg-red-50 text-[#dc2626] flex items-center justify-center shrink-0 border border-red-100">
+                    <i class="fa-solid fa-file-lines text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Pengajuan</p>
+                    <p id="stat-total" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Menunggu ACC -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-3.5 print-card">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
+                    <i class="fa-solid fa-clock text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Menunggu ACC</p>
+                    <p id="stat-pending" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Disetujui -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-3.5 print-card">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
+                    <i class="fa-solid fa-circle-check text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Disetujui (ACC)</p>
+                    <p id="stat-approved" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Total Jam Lembur -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-3.5 print-card">
+                <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 border border-slate-200">
+                    <i class="fa-solid fa-hourglass-half text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Jam Lembur</p>
+                    <p id="stat-hours" class="text-xl sm:text-2xl font-extrabold text-[#0f172a] mt-0.5">0 j 0 m</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Layout Grid: Formulir (Kiri/Atas) & Tabel (Kanan/Bawah) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- Formulir Pengajuan Lembur -->
+            <section class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
+                <div class="bg-red-50/70 border-b border-red-100 px-5 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-[#dc2626] text-white flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <h2 id="form-title" class="font-bold text-[#0f172a] text-base">Input Pengajuan Lembur</h2>
+                    </div>
+                    <span id="form-mode-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#b91c1c] border border-red-200">Baru</span>
+                </div>
+
+                <form id="overtime-form" class="p-5 space-y-4">
+                    <!-- Hidden ID untuk Mode Edit -->
+                    <input type="hidden" id="edit-id" value="">
+
+                    <!-- 1. Nama Karyawan -->
+                    <div>
+                        <label for="nama" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Nama Karyawan <span class="text-[#dc2626]">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user text-sm"></i>
+                            </span>
+                            <input type="text" id="nama" required placeholder="Contoh: Budi Santoso"
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] transition bg-white">
+                        </div>
+                    </div>
+
+                    <!-- 2. Hari, Tanggal, Bulan, Tahun -->
+                    <div>
+                        <label for="tanggal" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Hari, Tanggal, Bulan, Tahun <span class="text-[#dc2626]">*</span>
+                        </label>
+                        <input type="date" id="tanggal" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] transition bg-white">
+                        <!-- Otomatis menampilkan Hari & Tanggal Indonesia -->
+                        <div class="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[#991b1b] bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">
+                            <i class="fa-regular fa-calendar-check text-[#dc2626]"></i>
+                            <span id="formatted-date-display">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Keperluan -->
+                    <div>
+                        <label for="keperluan" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Keperluan / Alasan Lembur <span class="text-[#dc2626]">*</span>
+                        </label>
+                        <textarea id="keperluan" rows="3" required placeholder="Jelaskan pekerjaan/keperluan lembur (misal: Maintenance jaringan fiber optik site X)..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] transition bg-white resize-none"></textarea>
+                    </div>
+
+                    <!-- 4. Jam Awal - Jam Akhir -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+                            Jam Awal &ndash; Jam Akhir <span class="text-[#dc2626]">*</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <span class="block text-[11px] font-medium text-slate-500 mb-1">Jam Awal</span>
+                                <input type="time" id="jamAwal" required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] transition bg-white">
+                            </div>
+                            <div>
+                                <span class="block text-[11px] font-medium text-slate-500 mb-1">Jam Akhir</span>
+                                <input type="time" id="jamAkhir" required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] transition bg-white">
+                            </div>
+                        </div>
+                        <!-- Perhitungan Otomatis Durasi -->
+                        <div class="mt-2 flex items-center justify-between text-xs font-medium bg-[#f8fafc] px-3 py-2 rounded-lg border border-slate-200">
+                            <span class="text-slate-600"><i class="fa-regular fa-clock mr-1 text-[#dc2626]"></i>Estimasi Durasi:</span>
+                            <span id="durasi-display" class="font-bold text-[#0f172a]">0 jam 0 menit</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. ACC Khusus dari Pak Adhitya Hendra Kusuma -->
+                    <div class="p-4 rounded-xl bg-red-50/50 border border-red-100 space-y-3">
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-[#dc2626] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                <i class="fa-solid fa-user-shield text-xs"></i>
+                            </div>
+                            <div>
+                                <label for="statusAcc" class="block text-sm font-bold text-[#0f172a] leading-tight">
+                                    ACC Khusus
+                                </label>
+                                <p class="text-xs font-semibold text-[#b91c1c]">Pak Adhitya Hendra Kusuma</p>
+                            </div>
+                        </div>
+
+                        <select id="statusAcc"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-red-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] transition bg-white">
+                            <option value="Menunggu ACC">Menunggu ACC</option>
+                            <option value="Disetujui (ACC)">Disetujui (ACC)</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+
+                        <!-- Tombol Cepat Persetujuan -->
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="setQuickAcc('Menunggu ACC')" class="text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer">
+                                Pending
+                            </button>
+                            <button type="button" onclick="setQuickAcc('Disetujui (ACC)')" class="text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer">
+                                <i class="fa-solid fa-check mr-0.5"></i>ACC
+                            </button>
+                            <button type="button" onclick="setQuickAcc('Ditolak')" class="text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-red-100 text-[#991b1b] hover:bg-red-200 transition cursor-pointer">
+                                Tolak
+                            </button>
+                        </div>
+
+                        <div>
+                            <label for="catatanAcc" class="block text-xs font-medium text-slate-600 mb-1">
+                                Catatan / Paraf Digital (Opsional)
+                            </label>
+                            <input type="text" id="catatanAcc" placeholder="Contoh: ACC via WA / Paraf AHK"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Tombol Submit -->
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="submit" id="submit-btn" class="flex-1 inline-flex items-center justify-center gap-2 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-2.5 px-4 rounded-xl transition shadow-md shadow-red-600/20 cursor-pointer text-sm">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="submit-btn-text">Simpan Pengajuan</span>
+                        </button>
+                        <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition text-sm cursor-pointer" title="Reset / Batal Edit">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Tabel Daftar Pengajuan Lembur -->
+            <section class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card print-full-width">
+                <div class="bg-white border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-table-list text-[#dc2626]"></i>
+                        <h2 class="font-bold text-[#0f172a] text-base">Daftar Pengajuan Lembur</h2>
+                    </div>
+
+                    <!-- Pencarian & Filter -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-1 sm:flex-initial">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="search-input" placeholder="Cari nama / keperluan..."
+                                class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626] bg-white">
+                        </div>
+                        <select id="filter-status" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#dc2626]/20 focus:border-[#dc2626]">
+                            <option value="SEMUA">Semua Status</option>
+                            <option value="Menunggu ACC">Menunggu ACC</option>
+                            <option value="Disetujui (ACC)">Disetujui (ACC)</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Wrapper -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-red-50/80 border-b border-red-100 text-xs uppercase tracking-wider text-[#991b1b]">
+                                <th class="px-4 py-3 font-bold text-center w-10">No</th>
+                                <th class="px-4 py-3 font-bold">Nama Karyawan</th>
+                                <th class="px-4 py-3 font-bold">Hari, Tanggal</th>
+                                <th class="px-4 py-3 font-bold">Keperluan</th>
+                                <th class="px-4 py-3 font-bold whitespace-nowrap">Jam &amp; Durasi</th>
+                                <th class="px-4 py-3 font-bold">ACC Pak Adhitya</th>
+                                <th class="px-4 py-3 font-bold text-center no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overtime-tbody" class="divide-y divide-slate-200/80 text-sm">
+                            <!-- Data akan di-render oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-14 px-4 text-center">
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-red-50 flex items-center justify-center text-[#dc2626]">
+                        <i class="fa-regular fa-folder-open text-2xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-[#0f172a]">Belum ada data pengajuan lembur</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Silakan isi formulir pengajuan lembur di samping untuk menambahkan data baru ke sistem.</p>
+                </div>
+
+                <!-- Footer Tabel Info Penyimpanan -->
+                <div class="bg-[#f8fafc] border-t border-slate-200 px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 no-print">
+                    <span><i class="fa-solid fa-database mr-1 text-[#dc2626]"></i>Data tersimpan otomatis di browser (LocalStorage).</span>
+                    <button type="button" onclick="confirmClearAll()" class="text-[#b91c1c] hover:text-[#7f1d1d] font-semibold inline-flex items-center gap-1 self-start sm:self-auto cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> Hapus Semua Data
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Area Tanda Tangan Khusus Mode Cetak (Tema Merah-Putih) -->
+        <div class="hidden print-only mt-12 pt-4">
+            <div class="flex justify-end">
+                <div class="text-center w-64">
+                    <p class="text-xs text-slate-600 mb-1">Mengetahui &amp; Menyetujui,</p>
+                    <p class="text-xs font-bold text-[#b91c1c] uppercase tracking-wider mb-16">ACC Khusus Pimpinan</p>
+                    <div class="border-b-2 border-[#dc2626] pb-1 font-extrabold text-sm text-[#0f172a]">
+                        Adhitya Hendra Kusuma
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-600 mt-1">Infinity Teknik Indonesia</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Merah Putih -->
+    <footer class="bg-white text-slate-600 py-4 border-t border-slate-200 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <p>&copy; 2026 <strong class="text-[#b91c1c]">Infinity Teknik Indonesia</strong>. Sistem Pengajuan Lembur.</p>
+            <p class="font-semibold text-slate-500">Tema Merah Putih &bull; administrasi (~NA)</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Key untuk localStorage
+        const STORAGE_KEY = 'iti_pengajuan_lembur_v1';
+
+        // Data State
+        let overtimeData = [];
+        let pendingDeleteAction = null;
+
+        // Nama Hari & Bulan dalam Bahasa Indonesia
+        const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const BULAN_ID = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initDefaultInputs();
+            bindEvents();
+            renderTable();
+            updateStats();
+
+            // Set tanggal cetak saat ini
+            const now = new Date();
+            document.getElementById('print-date').textContent =
+                `Dicetak: ${formatTanggalIndonesia(now.toISOString().split('T')[0])} pukul ${now.toTimeString().slice(0, 5)} WIB`;
+        });
+
+        // Muat data dari localStorage
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                overtimeData = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                overtimeData = [];
+            }
+        }
+
+        // Simpan data ke localStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(overtimeData));
+            } catch (e) {
+                showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+            }
+        }
+
+        // Set nilai default tanggal hari ini & jam contoh
+        function initDefaultInputs() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const dateStr = `${yyyy}-${mm}-${dd}`;
+
+            const tanggalInput = document.getElementById('tanggal');
+            tanggalInput.value = dateStr;
+            updateFormattedDateDisplay();
+
+            document.getElementById('jamAwal').value = '17:00';
+            document.getElementById('jamAkhir').value = '20:00';
+            updateDurationDisplay();
+        }
+
+        // Event Listeners
+        function bindEvents() {
+            document.getElementById('tanggal').addEventListener('change', updateFormattedDateDisplay);
+            document.getElementById('jamAwal').addEventListener('input', updateDurationDisplay);
+            document.getElementById('jamAkhir').addEventListener('input', updateDurationDisplay);
+
+            document.getElementById('overtime-form').addEventListener('submit', handleFormSubmit);
+            document.getElementById('search-input').addEventListener('input', renderTable);
+            document.getElementById('filter-status').addEventListener('change', renderTable);
+
+            // Confirm Modal Events
+            document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+            document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+                if (typeof pendingDeleteAction === 'function') {
+                    pendingDeleteAction();
+                }
+                closeConfirmModal();
+            });
+        }
+
+        // Format tanggal YYYY-MM-DD -> "Kamis, 31 Desember 2026"
+        function formatTanggalIndonesia(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+            const d = new Date(year, month, day);
+            if (isNaN(d.getTime())) return dateStr;
+            return `${HARI_ID[d.getDay()]}, ${day} ${BULAN_ID[month]} ${year}`;
+        }
+
+        // Update tampilan teks hari/tanggal di bawah input date
+        function updateFormattedDateDisplay() {
+            const val = document.getElementById('tanggal').value;
+            document.getElementById('formatted-date-display').textContent = formatTanggalIndonesia(val);
+        }
+
+        // Hitung selisih menit antara Jam Awal & Jam Akhir (mendukung lembur lintas tengah malam)
+        function calculateDurationMinutes(startTime, endTime) {
+            if (!startTime || !endTime) return 0;
+            const [sh, sm] = startTime.split(':').map(Number);
+            const [eh, em] = endTime.split(':').map(Number);
+            let startMin = sh * 60 + sm;
+            let endMin = eh * 60 + em;
+            if (endMin < startMin) {
+                endMin += 24 * 60;
+            }
+            return endMin - startMin;
+        }
+
+        // Format menit menjadi "X jam Y menit" atau "X j Y m"
+        function formatDuration(minutes, short = false) {
+            if (!minutes || minutes <= 0) return short ? '0 j 0 m' : '0 jam 0 menit';
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            if (short) {
+                return `${h} j ${m} m`;
+            }
+            if (m === 0) return `${h} jam`;
+            if (h === 0) return `${m} menit`;
+            return `${h} jam ${m} menit`;
+        }
+
+        // Update tampilan durasi di formulir
+        function updateDurationDisplay() {
+            const start = document.getElementById('jamAwal').value;
+            const end = document.getElementById('jamAkhir').value;
+            const mins = calculateDurationMinutes(start, end);
+            document.getElementById('durasi-display').textContent = formatDuration(mins, false);
+        }
+
+        // Tombol cepat set status ACC di formulir
+        function setQuickAcc(status) {
+            document.getElementById('statusAcc').value = status;
+        }
+
+        // Submit Form Pengajuan Lembur (Tambah Baru / Update Edit)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('edit-id').value;
+            const nama = document.getElementById('nama').value.trim();
+            const tanggal = document.getElementById('tanggal').value;
+            const keperluan = document.getElementById('keperluan').value.trim();
+            const jamAwal = document.getElementById('jamAwal').value;
+            const jamAkhir = document.getElementById('jamAkhir').value;
+            const statusAcc = document.getElementById('statusAcc').value;
+            const catatanAcc = document.getElementById('catatanAcc').value.trim();
+
+            if (!nama || !tanggal || !keperluan || !jamAwal || !jamAkhir) {
+                showToast('Mohon lengkapi semua kolom wajib.', 'error');
+                return;
+            }
+
+            const durasiMenit = calculateDurationMinutes(jamAwal, jamAkhir);
+            if (durasiMenit <= 0) {
+                showToast('Jam Akhir tidak boleh sama dengan Jam Awal.', 'error');
+                return;
+            }
+
+            if (editId) {
+                // Mode Edit
+                const idx = overtimeData.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    overtimeData[idx] = {
+                        ...overtimeData[idx],
+                        nama,
+                        tanggal,
+                        tanggalFormatted: formatTanggalIndonesia(tanggal),
+                        keperluan,
+                        jamAwal,
+                        jamAkhir,
+                        durasiMenit,
+                        statusAcc,
+                        catatanAcc
+                    };
+                    showToast(`Data lembur atas nama ${nama} berhasil diperbarui.`, 'success');
+                }
+            } else {
+                // Mode Tambah Baru
+                const newItem = {
+                    id: 'LMB-' + Date.now().toString(36).toUpperCase(),
+                    nama,
+                    tanggal,
+                    tanggalFormatted: formatTanggalIndonesia(tanggal),
+                    keperluan,
+                    jamAwal,
+                    jamAkhir,
+                    durasiMenit,
+                    statusAcc,
+                    catatanAcc,
+                    createdAt: new Date().toISOString()
+                };
+                overtimeData.unshift(newItem);
+                showToast(`Pengajuan lembur atas nama ${nama} berhasil disimpan.`, 'success');
+            }
+
+            saveData();
+            renderTable();
+            updateStats();
+            resetForm();
+        }
+
+        // Masuk ke Mode Edit Baris
+        function editRow(id) {
+            const item = overtimeData.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('nama').value = item.nama;
+            document.getElementById('tanggal').value = item.tanggal;
+            document.getElementById('keperluan').value = item.keperluan;
+            document.getElementById('jamAwal').value = item.jamAwal;
+            document.getElementById('jamAkhir').value = item.jamAkhir;
+            document.getElementById('statusAcc').value = item.statusAcc;
+            document.getElementById('catatanAcc').value = item.catatanAcc || '';
+
+            updateFormattedDateDisplay();
+            updateDurationDisplay();
+
+            // Ubah tampilan judul & tombol form
+            document.getElementById('form-title').textContent = 'Edit Pengajuan Lembur';
+            document.getElementById('form-mode-badge').textContent = 'Mode Edit';
+            document.getElementById('submit-btn-text').textContent = 'Update Perubahan';
+
+            // Scroll ke form di layar kecil
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Reset Formulir
+        function resetForm() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('overtime-form').reset();
+            document.getElementById('form-title').textContent = 'Input Pengajuan Lembur';
+            document.getElementById('form-mode-badge').textContent = 'Baru';
+            document.getElementById('submit-btn-text').textContent = 'Simpan Pengajuan';
+            initDefaultInputs();
+        }
+
+        // Render Tabel Daftar Pengajuan Lembur
+        function renderTable() {
+            const tbody = document.getElementById('overtime-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const filterStatus = document.getElementById('filter-status').value;
+
+            const filtered = overtimeData.filter(item => {
+                const matchSearch =
+                    item.nama.toLowerCase().includes(searchQuery) ||
+                    item.keperluan.toLowerCase().includes(searchQuery) ||
+                    item.tanggalFormatted.toLowerCase().includes(searchQuery);
+                const matchStatus = filterStatus === 'SEMUA' || item.statusAcc === filterStatus;
+                return matchSearch && matchStatus;
+            });
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-red-50/30 transition';
+
+                // Badge Status Warna
+                let badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                let badgeIcon = 'fa-clock';
+                if (item.statusAcc === 'Disetujui (ACC)') {
+                    badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                    badgeIcon = 'fa-circle-check';
+                } else if (item.statusAcc === 'Ditolak') {
+                    badgeClass = 'bg-red-50 text-[#991b1b] border-red-200';
+                    badgeIcon = 'fa-circle-xmark';
+                }
+
+                tr.innerHTML = `
+                    <td class="px-4 py-3.5 text-center font-semibold text-slate-500 text-xs">${index + 1}</td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-bold text-[#0f172a]">${escapeHtml(item.nama)}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">${item.id}</div>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="font-medium text-slate-800 text-xs sm:text-sm">${escapeHtml(item.tanggalFormatted)}</div>
+                    </td>
+                    <td class="px-4 py-3.5 max-w-xs">
+                        <p class="text-slate-700 text-xs sm:text-sm leading-snug">${escapeHtml(item.keperluan)}</p>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="font-bold text-[#0f172a] text-xs sm:text-sm">${item.jamAwal} - ${item.jamAkhir}</div>
+                        <div class="text-[11px] font-semibold text-[#b91c1c]">${formatDuration(item.durasiMenit, false)}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass} whitespace-nowrap">
+                            <i class="fa-solid ${badgeIcon}"></i>
+                            ${escapeHtml(item.statusAcc)}
+                        </span>
+                        ${item.catatanAcc ? `<div class="text-[11px] text-slate-500 mt-1 italic">"${escapeHtml(item.catatanAcc)}"</div>` : ''}
+                    </td>
+                    <td class="px-4 py-3.5 text-center whitespace-nowrap no-print">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="updateRowStatus('${item.id}', 'Disetujui (ACC)')" title="Setujui (ACC Pak Adhitya)"
+                                class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 transition cursor-pointer flex items-center justify-center">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </button>
+                            <button onclick="updateRowStatus('${item.id}', 'Ditolak')" title="Tolak Pengajuan"
+                                class="w-8 h-8 rounded-lg bg-red-50 hover:bg-[#dc2626] text-[#b91c1c] hover:text-white border border-red-200 transition cursor-pointer flex items-center justify-center">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                            <button onclick="editRow('${item.id}')" title="Edit Data"
+                                class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white border border-slate-200 transition cursor-pointer flex items-center justify-center">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="confirmDeleteRow('${item.id}')" title="Hapus Data"
+                                class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#b91c1c] text-slate-600 hover:text-white border border-slate-200 transition cursor-pointer flex items-center justify-center">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Ubah status ACC langsung dari baris tabel
+        function updateRowStatus(id, newStatus) {
+            const idx = overtimeData.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            overtimeData[idx].statusAcc = newStatus;
+            saveData();
+            renderTable();
+            updateStats();
+            showToast(`Status diubah menjadi "${newStatus}".`, newStatus === 'Disetujui (ACC)' ? 'success' : 'info');
+        }
+
+        // Konfirmasi hapus satu baris
+        function confirmDeleteRow(id) {
+            document.getElementById('confirm-message').textContent = 'Apakah Anda yakin ingin menghapus data pengajuan lembur ini?';
+            pendingDeleteAction = () => {
+                overtimeData = overtimeData.filter(item => item.id !== id);
+                saveData();
+                renderTable();
+                updateStats();
+                if (document.getElementById('edit-id').value === id) resetForm();
+                showToast('Data pengajuan lembur berhasil dihapus.', 'info');
+            };
+            openConfirmModal();
+        }
+
+        // Konfirmasi hapus semua data
+        function confirmClearAll() {
+            if (overtimeData.length === 0) {
+                showToast('Tidak ada data untuk dihapus.', 'info');
+                return;
+            }
+            document.getElementById('confirm-message').textContent = 'Hapus SEMUA data pengajuan lembur? Tindakan ini tidak dapat dibatalkan.';
+            pendingDeleteAction = () => {
+                overtimeData = [];
+                saveData();
+                renderTable();
+                updateStats();
+                resetForm();
+                showToast('Semua data pengajuan lembur telah dibersihkan.', 'info');
+            };
+            openConfirmModal();
+        }
+
+        function openConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingDeleteAction = null;
+        }
+
+        // Update Ringkasan Statistik
+        function updateStats() {
+            const total = overtimeData.length;
+            const pending = overtimeData.filter(d => d.statusAcc === 'Menunggu ACC').length;
+            const approved = overtimeData.filter(d => d.statusAcc === 'Disetujui (ACC)').length;
+            const totalMinutes = overtimeData.reduce((acc, cur) => acc + (cur.durasiMenit || 0), 0);
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-approved').textContent = approved;
+            document.getElementById('stat-hours').textContent = formatDuration(totalMinutes, true);
+        }
+
+        // Export ke CSV / Excel
+        function exportToCSV() {
+            if (overtimeData.length === 0) {
+                showToast('Tidak ada data untuk diekspor.', 'error');
+                return;
+            }
+
+            const headers = [
+                'ID Pengajuan',
+                'Nama Karyawan',
+                'Hari Tanggal Bulan Tahun',
+                'Keperluan',
+                'Jam Awal',
+                'Jam Akhir',
+                'Durasi',
+                'Status ACC Pak Adhitya Hendra Kusuma',
+                'Catatan / Paraf'
+            ];
+
+            const rows = overtimeData.map(item => [
+                item.id,
+                `"${(item.nama || '').replace(/"/g, '""')}"`,
+                `"${(item.tanggalFormatted || '').replace(/"/g, '""')}"`,
+                `"${(item.keperluan || '').replace(/"/g, '""')}"`,
+                item.jamAwal,
+                item.jamAkhir,
+                `"${formatDuration(item.durasiMenit, false)}"`,
+                `"${item.statusAcc}"`,
+                `"${(item.catatanAcc || '').replace(/"/g, '""')}"`
+            ]);
+
+            // Tambahkan BOM agar karakter UTF-8 terbaca rapi di Microsoft Excel
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const dateStamp = new Date().toISOString().split('T')[0];
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Pengajuan_Lembur_Infinity_Teknik_${dateStamp}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV berhasil diunduh.', 'success');
+        }
+
+        // Utility: Escape HTML untuk keamanan XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
